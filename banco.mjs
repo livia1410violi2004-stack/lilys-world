@@ -5,22 +5,33 @@ import path from "node:path";
 
 const DENUNCIAS = 3; // com esse tanto de denúncias, o recado volta para a fila
 
-export async function abrirBanco(pasta) {
-  return process.env.DATABASE_URL ? postgres(process.env.DATABASE_URL) : arquivo(pasta);
+/** Acha o endereço mesmo se ele veio junto com outro texto (psql ..., DATABASE_URL=..., aspas). */
+export const acharEndereco = (texto) => /postgres(?:ql)?:\/\/[^\s"'`]+/.exec(texto || "")?.[0];
+
+export async function abrirBanco(pasta, exigir = false) {
+  const texto = process.env.DATABASE_URL;
+  if (!texto && !exigir) return arquivo(pasta);
+  const endereco = acharEndereco(texto);
+  if (!endereco) throw Object.assign(new Error(), { code: texto ? "ENDERECO_INVALIDO" : "SEM_ENDERECO" });
+  return postgres(endereco);
 }
 
 async function postgres(endereco) {
   const { default: pg } = await import("pg");
-  const pool = new pg.Pool({ connectionString: endereco, max: 4 });
+  const pool = new pg.Pool({ connectionString: endereco, max: 4, connectionTimeoutMillis: 15000 });
   pool.on("error", (e) => console.error("banco:", e.message));
-  await pool.query(`create table if not exists mural (
+  try {
+    await pool.query(`create table if not exists mural (
     id bigint generated always as identity primary key, tipo text not null, nome text not null, texto text not null, boneca text not null,
     extra jsonb not null default '{}', aprovado boolean not null default false, denuncias int not null default 0, criado timestamptz not null default now());
     create table if not exists contador (nome text primary key, total bigint not null);`);
+  } catch (e) {
+    pool.end().catch(() => {});
+    throw e;
+  }
   const campos = "id::int, tipo, nome, texto, boneca, extra, criado";
   const linhas = async (sql, v) => (await pool.query(sql, v)).rows;
   return {
-    duravel: true,
     publicos: (tipo) => linhas(`select ${campos} from mural where aprovado and tipo = $1 order by id desc limit 60`, [tipo]),
     pendentes: () => linhas(`select ${campos}, denuncias from mural where not aprovado order by id limit 300`),
     criar: (r) => linhas("insert into mural (tipo, nome, texto, boneca, extra) values ($1, $2, $3, $4, $5)", [r.tipo, r.nome, r.texto, r.boneca, r.extra]),
@@ -48,7 +59,6 @@ async function arquivo(pasta) {
   const achar = (id) => d.itens.find((i) => i.id === id);
   const publico = ({ aprovado, denuncias, ...r }) => r;
   return {
-    duravel: false,
     publicos: async (tipo) => d.itens.filter((i) => i.aprovado && i.tipo === tipo).reverse().slice(0, 60).map(publico),
     pendentes: async () => d.itens.filter((i) => !i.aprovado).map(({ aprovado, ...r }) => r),
     criar: (r) => { d.itens.push({ id: d.proximo++, ...r, aprovado: false, denuncias: 0, criado: new Date().toISOString() }); return salvar(); },

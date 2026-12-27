@@ -19,10 +19,26 @@ const TIPOS = {
 };
 const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
-const banco = await abrirBanco(process.env.PASTA_DADOS || path.join(AQUI, "dados"));
-
 class Erro extends Error {
   constructor(status, texto) { super(texto); this.status = status; }
+}
+
+// ---------- banco: se ele falhar, só o mural fecha; as páginas e o jogo continuam ----------
+let abrindo = null;
+let esperar = 0;
+async function mural() {
+  if (!abrindo && Date.now() >= esperar) {
+    abrindo = abrirBanco(process.env.PASTA_DADOS || path.join(AQUI, "dados"), NO_RENDER);
+    abrindo.then(() => console.log("mural: aberto"), (e) => {
+      console.error("mural: fechado,", e.code || e.name); // sem a mensagem, que pode trazer o endereço secreto
+      abrindo = null;
+      esperar = Date.now() + 20000;
+    });
+  }
+  try {
+    if (abrindo) return await abrindo;
+  } catch { /* cai no aviso abaixo */ }
+  throw new Erro(503, "O mural está fechado para arrumação. Volte daqui a pouquinho!");
 }
 
 // ---------- limites: só na memória, e o endereço da visita nunca é guardado ----------
@@ -96,32 +112,32 @@ async function api(req, res, url) {
     case "GET /api/saude":
       return enviar({ ok: true });
     case "GET /api/mural":
-      return enviar({ itens: await banco.publicos(url.searchParams.get("tipo") === "mundo" ? "mundo" : "recado"), temporario: NO_RENDER && !banco.duravel });
+      return enviar({ itens: await (await mural()).publicos(url.searchParams.get("tipo") === "mundo" ? "mundo" : "recado") });
     case "POST /api/mural": {
       const r = validar(await corpo(req));
       limite(req, "recado", 5, 30);
-      if ((await banco.pendentes()).length >= 300) throw new Erro(503, "O mural está cheinho! Volte mais tarde.");
-      await banco.criar(r);
+      if ((await (await mural()).pendentes()).length >= 300) throw new Erro(503, "O mural está cheinho! Volte mais tarde.");
+      await (await mural()).criar(r);
       return enviar({ ok: true }, 201);
     }
     case "POST /api/denunciar": {
       const { id } = await corpo(req);
       limite(req, "denuncia", 10, 60);
       limite(req, "denuncia" + Number(id), 1, 1440);
-      await banco.denunciar(Number(id) || 0);
+      await (await mural()).denunciar(Number(id) || 0);
       return enviar({ ok: true });
     }
     case "POST /api/visita":
       limite(req, "visita", 20, 60);
-      return enviar({ total: await banco.visitar() });
+      return enviar({ total: await (await mural()).visitar() });
     case "GET /api/moderar":
       soDona(req);
-      return enviar({ pendentes: await banco.pendentes(), publicados: [...await banco.publicos("recado"), ...await banco.publicos("mundo")] });
+      return enviar({ pendentes: await (await mural()).pendentes(), publicados: [...await (await mural()).publicos("recado"), ...await (await mural()).publicos("mundo")] });
     case "POST /api/moderar": {
       soDona(req);
       const { id, acao } = await corpo(req);
-      if (acao === "aprovar") await banco.aprovar(Number(id) || 0);
-      else if (acao === "apagar") await banco.apagar(Number(id) || 0);
+      if (acao === "aprovar") await (await mural()).aprovar(Number(id) || 0);
+      else if (acao === "apagar") await (await mural()).apagar(Number(id) || 0);
       else throw new Erro(400, "Ação desconhecida.");
       return enviar({ ok: true });
     }
@@ -177,4 +193,7 @@ http.createServer(async (req, res) => {
     res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
     res.end(JSON.stringify({ erro: e instanceof Erro ? e.message : "Algo deu errado. Tente de novo!" }));
   }
-}).listen(PORTA, NO_RENDER ? "0.0.0.0" : "127.0.0.1", () => console.log(`Site em http://localhost:${PORTA} (mural: ${banco.duravel ? "Postgres" : "arquivo local"})`));
+}).listen(PORTA, NO_RENDER ? "0.0.0.0" : "127.0.0.1", () => {
+  console.log(`Site em http://localhost:${PORTA}`);
+  mural().catch(() => {});
+});
