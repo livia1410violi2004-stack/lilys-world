@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: lilys-world
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server.mjs
+    healthCheckPath: /api/saude
+    envVars:
+      # senha da página /moderar.html, criada pelo Render: veja em Environment
+      - key: SENHA_MURAL
+        generateValue: true
+      # endereço do banco grátis (Neon), colado por você no painel do Render
+      - key: DATABASE_URL
+        sync: false
