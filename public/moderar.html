@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cuidar do mural ~ Lily's World</title>
+<link rel="icon" href="/img/quindim.png">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<main>
+  <section class="janela">
+    <h2>Cuidar do mural</h2>
+    <div class="miolo">
+      <form id="entrar">
+        <label>Senha do mural<input name="senha" type="password" required autocomplete="current-password"></label>
+        <button class="botao">Entrar</button>
+        <p class="aviso" role="status"></p>
+        <p class="miudo">A senha é a SENHA_MURAL, que fica em Environment no painel do Render.</p>
+      </form>
+      <div id="dentro" hidden>
+        <h3>Esperando você ler</h3>
+        <ul class="recados" id="pendentes"></ul>
+        <h3>Já publicados</h3>
+        <ul class="recados" id="publicados"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/moderar.js"></script>
+</body>
+</html>

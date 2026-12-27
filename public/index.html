@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lily's World ~ jogo, diário e mural</title>
+<meta name="description" content="Lily's World: histórias, minijogos, roupas e amizades na Lagoa Lilás. Jogue no navegador, no PC ou no Android.">
+<meta property="og:title" content="Lily's World">
+<meta property="og:description" content="Uma menina, um computador cheio de flores e um mundo inteiro do outro lado da tela.">
+<meta property="og:image" content="/img/tela-mapa.png">
+<link rel="icon" href="/img/quindim.png">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="monitor">
+  <div class="vidro">
+    <div class="abertura">
+      <h1><span>Lily's</span><span>World</span></h1>
+      <p>Uma menina, um computador cheio de flores e um mundo inteiro do outro lado da tela.</p>
+      <div class="acoes">
+        <a class="botao grande" href="/jogar/">Jogar agora</a>
+        <a class="botao claro grande" href="#baixar">Baixar o jogo</a>
+      </div>
+    </div>
+    <img class="heroina" src="/img/lily.png" alt="Lily, a bonequinha de cabelo lilás" width="400" height="600">
+    <img class="patinho" src="/img/quindim.png" alt="Quindim, o patinho amarelo de laço rosa" width="240" height="240">
+    <nav class="barra" aria-label="Seções">
+      <a href="#baixar">Baixar</a><a href="#diario">Diário</a><a href="#mural">Mural</a><a href="#mundos">Mundos</a><time id="relogio" aria-hidden="true"></time>
+    </nav>
+  </div>
+  <div class="margarida m1" aria-hidden="true"></div><div class="margarida m2" aria-hidden="true"></div><div class="margarida m3" aria-hidden="true"></div>
+  <div class="botoes-monitor" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<div class="faixa"><p id="letreiro">Bem-vinda à Lagoa Lilás! Hoje tem bolinho no Café Bulinha, corrida na lagoa e história da Malu.</p></div>
+
+<main id="conteudo">
+  <section class="janela mundo-aberto" id="aberto" hidden aria-live="polite">
+    <h2>Um mundo chegou para você</h2>
+    <div class="miolo dupla">
+      <div class="cartao" id="aberto-cartao"></div>
+      <div>
+        <p id="aberto-texto"></p>
+        <a class="botao" href="#mundos">Criar o meu também</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="janela" id="baixar">
+    <h2>Baixar o jogo</h2>
+    <div class="miolo">
+      <div class="versoes">
+        <article>
+          <h3>No navegador</h3>
+          <p>Abre na hora, no PC e no celular. No celular, deite a tela.</p>
+          <a class="botao" href="/jogar/">Jogar agora</a>
+        </article>
+        <article>
+          <h3>No PC</h3>
+          <p>Para Windows 10 e 11. Extraia o zip e abra <b>LilysWorld.exe</b>.</p>
+          <a class="botao" id="baixar-pc">Baixar para PC</a>
+        </article>
+        <article>
+          <h3>No Android</h3>
+          <p>Abra o arquivo APK no celular e siga as instruções da tela.</p>
+          <a class="botao" id="baixar-apk">Baixar o APK</a>
+        </article>
+      </div>
+      <details>
+        <summary>Apareceu um aviso ao instalar?</summary>
+        <p>O jogo é independente e não vem de uma loja, por isso o Windows e o Android avisam antes de abrir. Baixe só por este site. Se você é criança ou adolescente, chame um adulto para instalar junto. Não quer instalar nada? A versão do navegador é igualzinha.</p>
+      </details>
+      <div class="telas">
+        <img src="/img/tela-mapa.png" alt="Mapa da Lagoa Lilás com casinhas sobre vitórias-régias" loading="lazy" width="1280" height="720">
+        <img src="/img/tela-abertura.png" alt="A menina de gorrinho diante do computador florido" loading="lazy" width="1280" height="720">
+        <img src="/img/tela-casa.png" alt="O jardim da casa com arco de rosas, fonte e bichinhos" loading="lazy" width="1280" height="720">
+        <img src="/img/tela-jogos.png" alt="Corrida de carrinhos na lagoa, um dos dez minijogos" loading="lazy" width="1280" height="720">
+      </div>
+    </div>
+  </section>
+
+  <section class="janela" id="diario">
+    <h2>Diário</h2>
+    <div class="miolo dupla caderno">
+      <div>
+        <h3>Diário da Lily</h3>
+        <article id="pagina" aria-live="polite"></article>
+        <div class="linha"><button class="botao claro" id="pagina-antes">Página anterior</button><button class="botao claro" id="pagina-depois">Próxima página</button></div>
+      </div>
+      <div>
+        <h3>Meu diário</h3>
+        <form id="meu-diario">
+          <label>Como foi o seu dia?<textarea name="texto" maxlength="1000" rows="5" required placeholder="Querido diário..."></textarea></label>
+          <label>Humor<select name="humor" class="humores"></select></label>
+          <button class="botao">Guardar página</button>
+        </form>
+        <p class="miudo">Só você: as páginas ficam neste navegador e não vão para a internet. Quem usa este mesmo aparelho consegue ler.</p>
+        <ul id="paginas" class="paginas"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="janela" id="mural">
+    <h2>Mural de visitas</h2>
+    <div class="miolo dupla">
+      <form id="recado">
+        <h3>Deixe seu recado</h3>
+        <label>Apelido<input name="nome" maxlength="16" required autocomplete="off"></label>
+        <fieldset class="bonecas"><legend>Sua bonequinha</legend></fieldset>
+        <label>Humor<select name="humor" class="humores"></select></label>
+        <label>Recado<textarea name="texto" maxlength="200" rows="4" required></textarea></label>
+        <label class="isca" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+        <button class="botao">Enviar recado</button>
+        <p class="aviso" role="status"></p>
+        <p class="miudo">Use um apelido, nunca o nome completo. Nada de telefone, escola ou endereço. Todo recado é lido antes de aparecer.</p>
+      </form>
+      <div>
+        <ul id="lista-recado" class="recados"><li class="vazio">Abrindo o mural...</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="janela" id="mundos">
+    <h2>Compartilhe seu mundo</h2>
+    <div class="miolo dupla">
+      <form id="criar">
+        <label>Nome do mundo<input name="mundo" maxlength="18" required value="Lily's World" autocomplete="off"></label>
+        <label>Seu apelido<input name="nome" maxlength="16" required autocomplete="off"></label>
+        <fieldset class="bonecas"><legend>Quem mora nele</legend></fieldset>
+        <fieldset class="fundos"><legend>Cor do céu</legend></fieldset>
+        <label>Uma frase sobre ele<input name="texto" maxlength="70" required value="Aqui as flores acendem à noite." autocomplete="off"></label>
+        <label class="isca" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+        <div class="linha">
+          <button class="botao" type="button" data-faz="link">Compartilhar link</button>
+          <button class="botao claro" type="button" data-faz="figurinha">Salvar figurinha</button>
+          <button class="botao claro" type="submit">Pôr na galeria</button>
+        </div>
+        <p class="aviso" role="status"></p>
+      </form>
+      <div class="cartao" id="previa" aria-label="Prévia do seu mundo"></div>
+    </div>
+    <div class="miolo">
+      <h3>Galeria de mundos</h3>
+      <div id="lista-mundo" class="galeria"><p class="vazio">Abrindo a galeria...</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Você é a visita de número <output id="visitas">-----</output></p>
+  <p>Precisa conversar com alguém? CVV: ligue 188, grátis, 24 horas. Violência ou abuso: Disque 100.</p>
+  <p>Bonequinhas e história: Lily's World. Cenários e enfeites do jogo: E.S. Wave Group (itch.io), usados com licença. Feito com Godot Engine.</p>
+</footer>
+<template id="modelo-recado"><li><img alt="" width="400" height="600" loading="lazy"><div><b></b> <span class="miudo"></span><p></p><button class="denunciar" type="button">Denunciar</button></div></li></template>
+<script src="/config.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
